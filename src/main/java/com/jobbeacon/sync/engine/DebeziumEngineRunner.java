@@ -34,6 +34,7 @@ public class DebeziumEngineRunner implements ApplicationRunner {
     private final ElasticsearchIndexWriter indexWriter;
     private final JobIndexInitializer indexInitializer;
     private final OutboxEventParser parser;
+    private final SyncMetrics metrics;
     private final AtomicBoolean running = new AtomicBoolean(true);
     private Thread engineThread;
 
@@ -42,13 +43,15 @@ public class DebeziumEngineRunner implements ApplicationRunner {
             Environment environment,
             ElasticsearchIndexWriter indexWriter,
             JobIndexInitializer indexInitializer,
-            com.fasterxml.jackson.databind.ObjectMapper objectMapper
+            com.fasterxml.jackson.databind.ObjectMapper objectMapper,
+            SyncMetrics metrics
     ) {
         this.properties = properties;
         this.environment = environment;
         this.indexWriter = indexWriter;
         this.indexInitializer = indexInitializer;
         this.parser = new OutboxEventParser(objectMapper);
+        this.metrics = metrics;
     }
 
     @Override
@@ -71,11 +74,15 @@ public class DebeziumEngineRunner implements ApplicationRunner {
             try (DebeziumEngine<ChangeEvent<String, String>> engine = engine()) {
                 indexInitializer.ensureAlias();
                 log.info("Job search CDC is streaming {}", properties.getSlotName());
+                metrics.streaming(true);
                 engine.run();
+                metrics.streaming(false);
             } catch (Exception exception) {
+                metrics.streaming(false);
                 if (!running.get()) {
                     return;
                 }
+                metrics.restarted();
                 log.error("Job search CDC stopped. Retrying in 5 seconds", exception);
                 sleep();
             }
@@ -86,18 +93,24 @@ public class DebeziumEngineRunner implements ApplicationRunner {
         return DebeziumEngine.create(Json.class)
                 .using(connectorProperties())
                 .notifying((records, committer) -> {
+                    metrics.events(records.size());
                     List<OutboxChange> changes = new ArrayList<>();
-                    for (ChangeEvent<String, String> record : records) {
-                        parser.parse(record.value()).ifPresent(changes::add);
-                    }
+                    long newestSource = 0;
                     try {
+                        for (ChangeEvent<String, String> record : records) {
+                            parser.parse(record.value()).ifPresent(changes::add);
+                            newestSource = Math.max(newestSource, parser.sourceTimestampMillis(record.value()));
+                        }
                         indexWriter.apply(changes);
                     } catch (InterruptedException interrupted) {
+                        metrics.batchFailed();
                         Thread.currentThread().interrupt();
                         throw interrupted;
                     } catch (Exception exception) {
+                        metrics.batchFailed();
                         throw new IllegalStateException("Failed to index search outbox batch", exception);
                     }
+                    metrics.batchSucceeded(newestSource);
                     for (ChangeEvent<String, String> record : records) {
                         committer.markProcessed(record);
                     }
