@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.Set;
 
 @Component
-@ConditionalOnProperty(name = "cdc.mode", havingValue = "rebuild")
+@ConditionalOnProperty(name = "sync.mode", havingValue = "rebuild")
 public class JobIndexRebuildRunner implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(JobIndexRebuildRunner.class);
