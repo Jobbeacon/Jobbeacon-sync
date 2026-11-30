@@ -19,6 +19,18 @@ public final class JobsIndex {
                 .mappings(JobsIndex::mappings));
     }
 
+    /**
+     * How deep from/size paging may go (Elasticsearch default 10,000). The index has one shard and
+     * tens of thousands of jobs, so paging this deep stays cheap. Must match the BE and FE limits.
+     */
+    public static final int MAX_RESULT_WINDOW = 100_000;
+
+    public static void applyDynamicSettings(ElasticsearchClient client, String index) throws IOException {
+        client.indices().putSettings(request -> request
+                .index(index)
+                .settings(settings -> settings.maxResultWindow(MAX_RESULT_WINDOW)));
+    }
+
     public static boolean exists(ElasticsearchClient client, String name) throws IOException {
         return client.indices().exists(ExistsRequest.of(request -> request.index(name))).value();
     }
@@ -27,6 +39,7 @@ public final class JobsIndex {
         return settings
                 .numberOfShards("1")
                 .numberOfReplicas("0")
+                .maxResultWindow(MAX_RESULT_WINDOW)
                 .analysis(analysis -> analysis.analyzer("vi_text", analyzer -> analyzer
                         .custom(custom -> custom.tokenizer("standard").filter("lowercase", "asciifolding"))));
     }
