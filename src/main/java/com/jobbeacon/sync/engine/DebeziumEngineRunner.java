@@ -24,7 +24,7 @@ import java.util.Properties;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 @Component
-@ConditionalOnProperty(name = "cdc.mode", havingValue = "stream", matchIfMissing = true)
+@ConditionalOnProperty(name = "sync.mode", havingValue = "stream", matchIfMissing = true)
 public class DebeziumEngineRunner implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(DebeziumEngineRunner.class);

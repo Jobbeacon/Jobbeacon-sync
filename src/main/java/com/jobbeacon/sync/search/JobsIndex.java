@@ -1,6 +1,7 @@
 package com.jobbeacon.sync.search;
 
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
+import co.elastic.clients.elasticsearch._types.mapping.TypeMapping;
 import co.elastic.clients.elasticsearch.indices.ExistsRequest;
 import co.elastic.clients.elasticsearch.indices.IndexSettings;
 import co.elastic.clients.util.ObjectBuilder;
@@ -35,29 +36,37 @@ public final class JobsIndex {
         return client.indices().exists(ExistsRequest.of(request -> request.index(name))).value();
     }
 
-    private static ObjectBuilder<IndexSettings> settings(IndexSettings.Builder settings) {
+    static ObjectBuilder<IndexSettings> settings(IndexSettings.Builder settings) {
         return settings
                 .numberOfShards("1")
                 .numberOfReplicas("0")
                 .maxResultWindow(MAX_RESULT_WINDOW)
-                .analysis(analysis -> analysis.analyzer("vi_text", analyzer -> analyzer
-                        .custom(custom -> custom.tokenizer("standard").filter("lowercase", "asciifolding"))));
+                .analysis(analysis -> analysis
+                        .filter("vi_synonyms", filter -> filter.definition(definition -> definition
+                                .synonymGraph(synonyms -> synonyms.synonymsSet(JobSynonyms.SET_ID).updateable(true))))
+                        .analyzer("vi_text", analyzer -> analyzer
+                                .custom(custom -> custom.tokenizer("standard").filter("lowercase", "asciifolding")))
+                        .analyzer("vi_search", analyzer -> analyzer
+                                .custom(custom -> custom.tokenizer("standard")
+                                        .filter("lowercase", "asciifolding", "vi_synonyms"))));
     }
 
-    private static co.elastic.clients.util.ObjectBuilder<co.elastic.clients.elasticsearch._types.mapping.TypeMapping> mappings(
-            co.elastic.clients.elasticsearch._types.mapping.TypeMapping.Builder mappings
-    ) {
+    static ObjectBuilder<TypeMapping> mappings(TypeMapping.Builder mappings) {
         return mappings
-                .properties("title", property -> property.text(text -> text.analyzer("vi_text")))
+                .properties("title", property -> property.text(text -> text.analyzer("vi_text").searchAnalyzer("vi_search")
+                        .fields("keyword", field -> field.keyword(keyword -> keyword.ignoreAbove(256)))
+                        .fields("suggest", field -> field.searchAsYouType(suggest -> suggest.analyzer("vi_text")))))
+                .properties("title_key", property -> property.keyword(keyword -> keyword))
                 .properties("description", property -> property.text(text -> text.analyzer("vi_text")))
                 .properties("benefits", property -> property.text(text -> text.analyzer("vi_text")))
                 .properties("company_id", property -> property.keyword(keyword -> keyword))
                 .properties("company_name", property -> property.text(text -> text.analyzer("vi_text")
-                        .fields("keyword", field -> field.keyword(keyword -> keyword))))
+                        .fields("keyword", field -> field.keyword(keyword -> keyword))
+                        .fields("suggest", field -> field.searchAsYouType(suggest -> suggest.analyzer("vi_text")))))
                 .properties("company_logo_url", property -> property.keyword(keyword -> keyword.index(false)))
                 .properties("skills", property -> property.object(object -> object
                         .properties("id", field -> field.keyword(keyword -> keyword))
-                        .properties("name", field -> field.text(text -> text.analyzer("vi_text")))))
+                        .properties("name", field -> field.text(text -> text.analyzer("vi_text").searchAnalyzer("vi_search")))))
                 .properties("categories", property -> property.object(object -> object
                         .properties("id", field -> field.keyword(keyword -> keyword))
                         .properties("name", field -> field.text(text -> text.analyzer("vi_text")))))

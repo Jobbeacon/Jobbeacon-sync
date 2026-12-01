@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.Set;
 
 @Component
-@ConditionalOnProperty(name = "cdc.mode", havingValue = "rebuild")
+@ConditionalOnProperty(name = "sync.mode", havingValue = "rebuild")
 public class JobIndexRebuildRunner implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(JobIndexRebuildRunner.class);
@@ -54,6 +54,7 @@ public class JobIndexRebuildRunner implements ApplicationRunner {
     public void run(ApplicationArguments args) throws Exception {
         String alias = properties.getElasticsearch().getIndex();
         String nextIndex = alias + "-" + LocalDateTime.now().format(SUFFIX);
+        JobSynonyms.ensure(elasticsearchClient);
         JobsIndex.create(elasticsearchClient, nextIndex);
         List<OutboxChange> changes = latestRows();
         indexWriter.indexAll(nextIndex, changes);
