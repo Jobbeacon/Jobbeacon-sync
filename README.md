@@ -38,6 +38,8 @@ Property `sync.mode` (env `SYNC_MODE`) chọn runner:
 | `stream` (mặc định, cả khi không đặt) | `DebeziumEngineRunner` | Đọc WAL của `job_search_outbox`, ghi liên tục vào alias `jobs`. |
 | `rebuild` | `JobIndexRebuildRunner` | Tạo index mới `jobs-<yyyyMMddHHmmss>` với mapping hiện tại, đổ bản mới nhất của mỗi job trong outbox, chuyển alias `jobs` sang index mới, xoá index cũ, rồi thoát. |
 
+Trường mới trong document được thêm vào index đang chạy lúc khởi động (`JobsIndex.applyNewFields`, `PUT _mapping`), không cần dựng lại index. Vì vậy khi document có trường mới, deploy sync **trước** BE: nếu BE ghi document có trường lạ trước, Elasticsearch tự đoán kiểu (vd. `places` thành object thường thay vì `nested`/`geo_point`) và lúc đó mới phải rebuild. Sau khi sync có mapping, BE tự ghi lại outbox cho mọi job (xem README của BE).
+
 Dựng lại index từ các hàng outbox còn lại, rồi đổi alias `jobs`:
 
 ```bash
