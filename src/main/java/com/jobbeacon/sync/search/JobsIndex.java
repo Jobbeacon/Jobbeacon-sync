@@ -1,6 +1,7 @@
 package com.jobbeacon.sync.search;
 
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
+import co.elastic.clients.elasticsearch._types.mapping.Property;
 import co.elastic.clients.elasticsearch.indices.ExistsRequest;
 import co.elastic.clients.elasticsearch.indices.IndexSettings;
 import co.elastic.clients.util.ObjectBuilder;
@@ -29,6 +30,32 @@ public final class JobsIndex {
         client.indices().putSettings(request -> request
                 .index(index)
                 .settings(settings -> settings.maxResultWindow(MAX_RESULT_WINDOW)));
+    }
+
+    /**
+     * Adds fields introduced after an index was created. Elasticsearch accepts new fields on a live index,
+     * so this needs no rebuild; it must run before the BE writes documents that carry them, or Elasticsearch
+     * guesses their type (a plain object instead of nested, floats instead of geo_point).
+     */
+    public static void applyNewFields(ElasticsearchClient client, String index) throws IOException {
+        client.indices().putMapping(request -> request
+                .index(index)
+                .properties("places", JobsIndex::places));
+    }
+
+    /**
+     * Map pins of a job, one per ward (or per province when the posting names only the province). Nested, so a
+     * filter on the box or on one pin matches the place itself, not a mix of the job's places.
+     */
+    private static ObjectBuilder<Property> places(Property.Builder property) {
+        return property.nested(nested -> nested
+                .properties("key", field -> field.keyword(keyword -> keyword))
+                .properties("ward_id", field -> field.keyword(keyword -> keyword))
+                .properties("ward_name", field -> field.keyword(keyword -> keyword.index(false)))
+                .properties("province_id", field -> field.keyword(keyword -> keyword))
+                .properties("province_name", field -> field.keyword(keyword -> keyword.index(false)))
+                .properties("location", field -> field.geoPoint(geo -> geo))
+                .properties("precision", field -> field.keyword(keyword -> keyword)));
     }
 
     public static boolean exists(ElasticsearchClient client, String name) throws IOException {
@@ -74,6 +101,7 @@ public final class JobsIndex {
                 .properties("expired_date", property -> property.date(date -> date))
                 .properties("sources", property -> property.object(object -> object
                         .properties("domain", field -> field.keyword(keyword -> keyword))
-                        .properties("job_url", field -> field.keyword(keyword -> keyword.index(false)))));
+                        .properties("job_url", field -> field.keyword(keyword -> keyword.index(false)))))
+                .properties("places", JobsIndex::places);
     }
 }

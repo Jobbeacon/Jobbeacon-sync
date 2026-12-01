@@ -29,6 +29,8 @@ Service đăng ký vào discovery server (`EUREKA_URL`, mặc định `http://lo
 
 Job đã có trong database được đổ vào outbox bằng cách chạy API một lần với `SEARCH_BACKFILL_ON_STARTUP=true`.
 
+Trường mới trong document được thêm vào index đang chạy lúc khởi động (`JobsIndex.applyNewFields`, `PUT _mapping`), không cần dựng lại index. Vì vậy khi document có trường mới, deploy sync **trước** BE: nếu BE ghi document có trường lạ trước, Elasticsearch tự đoán kiểu (vd. `places` thành object thường thay vì `nested`/`geo_point`) và lúc đó mới phải rebuild. Sau khi sync có mapping, BE tự ghi lại outbox cho mọi job (xem README của BE).
+
 Dựng lại index từ các hàng outbox còn lại, rồi đổi alias `jobs`:
 
 ```bash
