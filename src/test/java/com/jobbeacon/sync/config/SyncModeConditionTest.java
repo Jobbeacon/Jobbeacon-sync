@@ -3,6 +3,7 @@ package com.jobbeacon.sync.config;
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jobbeacon.sync.engine.DebeziumEngineRunner;
+import com.jobbeacon.sync.engine.SyncMetrics;
 import com.jobbeacon.sync.search.ElasticsearchIndexWriter;
 import com.jobbeacon.sync.search.JobIndexInitializer;
 import com.jobbeacon.sync.search.JobIndexRebuildRunner;
@@ -22,6 +23,7 @@ class SyncModeConditionTest {
             .withBean(ElasticsearchIndexWriter.class, () -> mock(ElasticsearchIndexWriter.class))
             .withBean(JobIndexInitializer.class, () -> mock(JobIndexInitializer.class))
             .withBean(JdbcTemplate.class, () -> mock(JdbcTemplate.class))
+            .withBean(SyncMetrics.class, () -> mock(SyncMetrics.class))
             .withUserConfiguration(JobIndexRebuildRunner.class, DebeziumEngineRunner.class);
 
     @Test

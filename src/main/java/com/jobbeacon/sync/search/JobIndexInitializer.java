@@ -21,6 +21,8 @@ public class JobIndexInitializer {
         JobSynonyms.ensure(elasticsearchClient);
         String alias = properties.getElasticsearch().getIndex();
         if (JobsIndex.exists(elasticsearchClient, alias)) {
+            // Dynamic setting: brings indexes created before it was added up to date without a rebuild.
+            JobsIndex.applyDynamicSettings(elasticsearchClient, alias);
             return;
         }
         String firstIndex = alias + "-v1";

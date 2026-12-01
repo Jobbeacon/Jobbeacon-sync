@@ -4,6 +4,7 @@ import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import co.elastic.clients.elasticsearch.core.BulkResponse;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jobbeacon.sync.config.SyncProperties;
+import com.jobbeacon.sync.engine.SyncMetrics;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -15,15 +16,18 @@ public class ElasticsearchIndexWriter {
     private final ElasticsearchClient elasticsearchClient;
     private final ObjectMapper objectMapper;
     private final String index;
+    private final SyncMetrics metrics;
 
     public ElasticsearchIndexWriter(
             ElasticsearchClient elasticsearchClient,
             ObjectMapper objectMapper,
-            SyncProperties properties
+            SyncProperties properties,
+            SyncMetrics metrics
     ) {
         this.elasticsearchClient = elasticsearchClient;
         this.objectMapper = objectMapper;
         this.index = properties.getElasticsearch().getIndex();
+        this.metrics = metrics;
     }
 
     public void apply(List<OutboxChange> changes) throws Exception {
@@ -31,6 +35,7 @@ public class ElasticsearchIndexWriter {
         if (latest.isEmpty()) {
             return;
         }
+        long started = System.nanoTime();
         BulkResponse response = elasticsearchClient.bulk(bulk -> {
             for (OutboxChange change : latest) {
                 if (change.delete()) {
@@ -45,9 +50,12 @@ public class ElasticsearchIndexWriter {
             }
             return bulk;
         });
+        metrics.bulkTimer().record(System.nanoTime() - started, java.util.concurrent.TimeUnit.NANOSECONDS);
         if (response.errors()) {
             throw new IllegalStateException("Elasticsearch rejected a job search bulk request");
         }
+        long deletes = latest.stream().filter(OutboxChange::delete).count();
+        metrics.operations(latest.size() - deletes, deletes);
     }
 
     public void indexAll(String targetIndex, List<OutboxChange> changes) throws Exception {

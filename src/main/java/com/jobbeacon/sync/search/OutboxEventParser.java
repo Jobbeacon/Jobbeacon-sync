@@ -53,6 +53,23 @@ public final class OutboxEventParser {
         }
     }
 
+    /**
+     * Postgres commit time (epoch millis) of a Debezium change event ({@code source.ts_ms}), heartbeats included;
+     * 0 when the event has none or cannot be read. Only used for the sync lag metric, so it never throws.
+     */
+    public long sourceTimestampMillis(String value) {
+        if (value == null || value.isBlank()) {
+            return 0;
+        }
+        try {
+            JsonNode source = unwrap(objectMapper.readTree(value)).get("source");
+            JsonNode ts = source == null ? null : source.get("ts_ms");
+            return ts != null && ts.canConvertToLong() ? ts.asLong() : 0;
+        } catch (Exception exception) {
+            return 0;
+        }
+    }
+
     private JsonNode unwrap(JsonNode root) {
         if (root.has("schema") && root.has("payload") && root.get("payload").isObject()) {
             return root.get("payload");
