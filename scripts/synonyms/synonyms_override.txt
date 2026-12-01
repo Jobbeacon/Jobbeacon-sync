@@ -1,0 +1,41 @@
+# Bổ sung thủ công cho cách gọi phổ biến trong tin tuyển dụng mà Wikidata thiếu (<= 20 dòng).
+# Định dạng: "a, b, c" (script tự fold dấu). Comment phía trên mỗi dòng = số job thật (index jobs, ES local,
+# match_phrase title|description, 2026-11-30). Script bỏ dòng nếu mọi vế đều 0 job.
+# nhan vien kinh doanh=19, sales=83
+nhân viên kinh doanh, sales
+# ke toan=57, accountant=1, accounting=18
+kế toán, accountant, accounting
+# ke toan truong=4, chief accountant=1
+kế toán trưởng, chief accountant
+# nhan su=86, human resources=2, hr=22
+nhân sự, human resources, hr
+# kiem thu=53, tester=30
+kiểm thử, tester
+# kiem thu phan mem=8, software testing=23
+kiểm thử phần mềm, software testing
+# lap trinh=72, programming=95
+lập trình, programming
+# cham soc khach hang=62, customer service=8
+chăm sóc khách hàng, customer service
+# tuyen dung=89, recruitment=23, recruiter=1
+tuyển dụng, recruitment, recruiter
+# thiet ke do hoa=2, graphic design=1, graphic designer=0
+thiết kế đồ họa, graphic design, graphic designer
+# tiep thi=7, marketing=72
+tiếp thị, marketing
+# phan tich du lieu=31, data analyst=8
+phân tích dữ liệu, data analyst
+# kiem toan=33, auditor=5
+kiểm toán, auditor
+# mua hang=40, purchasing=2
+mua hàng, purchasing
+# xuat nhap khau=2, import export=2
+xuất nhập khẩu, import export
+# quan ly kho=6, warehouse=24
+quản lý kho, warehouse
+# lai xe=8, tai xe=1
+lái xe, tài xế
+# thu ngan=9, cashier=0
+thu ngân, cashier
+# phien dich=4, interpreter=0, bien dich=3, translator=2
+phiên dịch, interpreter, biên dịch, translator

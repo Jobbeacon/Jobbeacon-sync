@@ -54,6 +54,7 @@ public class JobIndexRebuildRunner implements ApplicationRunner {
     public void run(ApplicationArguments args) throws Exception {
         String alias = properties.getElasticsearch().getIndex();
         String nextIndex = alias + "-" + LocalDateTime.now().format(SUFFIX);
+        JobSynonyms.ensure(elasticsearchClient);
         JobsIndex.create(elasticsearchClient, nextIndex);
         List<OutboxChange> changes = latestRows();
         indexWriter.indexAll(nextIndex, changes);

@@ -54,6 +54,14 @@ Mapping nằm ở `JobsIndex`. Các field phục vụ gợi ý khi gõ:
 
 Đổi mapping chỉ áp dụng cho index tạo mới, nên phải rebuild index.
 
+## Synonyms (đồng nghĩa vi/en)
+
+- `title`, `skills.name` index bằng `vi_text`, search bằng `vi_search` (standard + lowercase + asciifolding + filter `vi_synonyms`). `title.suggest`, `company_name` và `description` (chỉ `vi_text`, tránh nhiễu) không dùng synonyms.
+- `vi_synonyms` là `synonym_graph` trỏ tới synonyms set `jobs-synonyms` (`updateable: true`, chỉ dùng ở search analyzer).
+- `JobSynonyms.ensure` đọc `src/main/resources/search/synonyms_vi_en.txt` (Solr format, bỏ dòng trống/comment `#`; id rule = QID trong comment hoặc `line-<số dòng>`) rồi `PUT _synonyms/jobs-synonyms`. Chạy mỗi lần sync khởi động (`stream`) và trước khi tạo index (`rebuild`). Thiếu file → set rỗng (WARN).
+- Sửa file synonyms → chỉ cần deploy/restart sync; ES tự reload search analyzer, không cần rebuild.
+- Lần đầu thêm analyzer `vi_search` (index cũ chưa có) → phải chạy `SYNC_MODE=rebuild` một lần.
+
 ## Thứ tự deploy khi đổi mapping
 
 1. Deploy sync bản mới.

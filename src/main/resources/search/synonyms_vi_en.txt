@@ -1,0 +1,123 @@
+# Từ đồng nghĩa nghề nghiệp Việt-Anh (Solr format, đã fold: lowercase, bỏ dấu, đ->d).
+# Sinh bởi scripts/synonyms/build_synonyms.py - KHÔNG sửa tay, sửa synonyms_override.txt rồi chạy lại.
+# Nguồn 1: Wikidata (CC0 1.0), snapshot 2026-11-30. Mỗi dòng: "a, b, c # <id>" (id = QID hoặc override-<slug>).
+# Nguồn 2: scripts/synonyms/synonyms_override.txt (bổ sung thủ công, id = override-<slug vế đầu>).
+# Lọc theo dữ liệu job thật: index 'jobs', 40 nhóm Wikidata + 19 override -> 59 nhóm.
+# jobs: bac si=19, physician=0
+bac si, physician # Q39631
+# jobs: bac si da lieu=4, dermatologist=0
+bac si da lieu, dermatologist # Q2447386
+# isco=2212|2223 jobs: bac si thu y=2, veterinarian=0
+bac si thu y, veterinarian # Q202883
+# jobs: bien tap phim=0, film editor=0, video editor=4
+bien tap phim, film editor, video editor # Q7042855
+# jobs: cham soc khach hang=62, customer service=8
+cham soc khach hang, customer service # override-cham-soc-khach-hang
+# isco=2131 jobs: database administrator=5, dba=4
+database administrator, dba # Q1078262
+# jobs: dau bep=1, cook=0
+dau bep, cook # Q156839
+# jobs: dich gia=0, translator=2, dich vien=2
+dich gia, translator, dich vien # Q333634
+# jobs: dieu duong vien=1, licensed practical nurse=0
+dieu duong vien, licensed practical nurse # Q11848548
+# isco=8122 jobs: gia cong co khi=4, metalworking=0
+gia cong co khi, metalworking # Q953045
+# jobs: gia su=5, tutor=0
+gia su, tutor # Q901222
+# jobs: giam doc cong nghe=1, chief technology officer=1
+giam doc cong nghe, chief technology officer # Q5287861
+# jobs: giao vien=6, teacher=2
+giao vien, teacher # Q37226
+# isco=2452 jobs: hoa si hoat hoa=0, cartoonist=0, animator=2
+hoa si hoat hoa, cartoonist, animator # Q1114448
+# jobs: ke toan=57, accountant=1, accounting=18
+ke toan, accountant, accounting # override-ke-toan
+# jobs: ke toan truong=4, chief accountant=1
+ke toan truong, chief accountant # override-ke-toan-truong
+# isco=2411 jobs: ke toan vien=3, accountant=1
+ke toan vien, accountant # Q326653
+# jobs: kiem thu=53, tester=30
+kiem thu, tester # override-kiem-thu
+# jobs: kiem thu phan mem=8, software testing=23
+kiem thu phan mem, software testing # override-kiem-thu-phan-mem
+# jobs: kiem toan=33, auditor=5
+kiem toan, auditor # override-kiem-toan
+# isco=2141 jobs: kien truc su=5, architect=71
+kien truc su, architect # Q42973
+# jobs: ky su am thanh=0, audio engineer=1
+ky su am thanh, audio engineer # Q128124
+# isco=2145 jobs: ky su co khi=4, mechanical engineer=0
+ky su co khi, mechanical engineer # Q1906857
+# jobs: ky su he thong=0, systems engineer=1
+ky su he thong, systems engineer # Q1572123
+# jobs: ky su phan mem=0, software engineer=43, developer=151, programmer=1, dev=45
+ky su phan mem, software engineer, developer, programmer, dev # Q1709010
+# isco=2142 jobs: ky su xay dung=3, civil engineer=0
+ky su xay dung, civil engineer # Q13582652
+# jobs: ky thuat vien=3, technician=1, chuyen vien ky thuat=3, nhan vien ky thuat=7
+ky thuat vien, technician, chuyen vien ky thuat, nhan vien ky thuat # Q5352191
+# jobs: lai xe=8, tai xe=1
+lai xe, tai xe # override-lai-xe
+# jobs: lap trinh=72, programming=95
+lap trinh, programming # override-lap-trinh
+# jobs: lap trinh vien=5, programmer=1, developer=151, dev=45, software developer=4
+lap trinh vien, programmer, developer, dev, software developer # Q5482740
+# jobs: mua hang=40, purchasing=2
+mua hang, purchasing # override-mua-hang
+# jobs: nghe si dien hoat=0, animator=2
+nghe si dien hoat, animator # Q266569
+# jobs: nha khoa hoc=3, scientist=5
+nha khoa hoc, scientist # Q901
+# jobs: nha thiet ke=0, designer=24
+nha thiet ke, designer # Q5322166
+# isco=2451 jobs: nha viet kich=0, playwright=30
+nha viet kich, playwright # Q214917
+# jobs: nhan su=86, human resources=2, hr=22
+nhan su, human resources, hr # override-nhan-su
+# jobs: nhan vien kinh doanh=19, account executive=1
+nhan vien kinh doanh, account executive # Q4672747
+# jobs: nhan vien kinh doanh=19, sales=83
+nhan vien kinh doanh, sales # override-nhan-vien-kinh-doanh
+# jobs: phan tich du lieu=31, data analyst=8
+phan tich du lieu, data analyst # override-phan-tich-du-lieu
+# jobs: phien dich=4, interpreter=0, bien dich=3, translator=2
+phien dich, interpreter, bien dich, translator # override-phien-dich
+# jobs: phien dich vien=2, interpreter=0
+phien dich vien, interpreter # Q11085831
+# jobs: quan ly cap cao=6, senior manager=2
+quan ly cap cao, senior manager # Q111650843
+# jobs: quan ly kho=6, warehouse=24
+quan ly kho, warehouse # override-quan-ly-kho
+# jobs: quan tri mang=4, network administrator=1
+quan tri mang, network administrator # Q680296
+# jobs: salesperson=0, nhan vien ban hang=13
+salesperson, nhan vien ban hang # Q685433
+# isco=2131 jobs: software developer=4, software developers=7, software development engineer=1
+software developer, software developers, software development engineer # Q183888
+# jobs: systems architect=0, system architect=3
+systems architect, system architect # Q7663860
+# isco=331 jobs: tai chinh=134, finance=56
+tai chinh, finance # Q43015
+# jobs: thiet ke do hoa=2, graphic design=1, graphic designer=0
+thiet ke do hoa, graphic design, graphic designer # override-thiet-ke-do-hoa
+# jobs: thiet ke xay dung=13, design engineer=1, ky su thiet ke=8
+thiet ke xay dung, design engineer, ky su thiet ke # Q1779650
+# jobs: thu ngan=9, cashier=0
+thu ngan, cashier # override-thu-ngan
+# jobs: tiep thi=7, marketing=72
+tiep thi, marketing # override-tiep-thi
+# isco=5312 jobs: tro giang=1, teaching assistant=0
+tro giang, teaching assistant # Q2070313
+# jobs: truong bo phan=15, section chief=0
+truong bo phan, section chief # Q1550903
+# jobs: truong bo phan=15, department chief=0
+truong bo phan, department chief # Q11643275
+# jobs: truong nhom=15, team leader=19, team manager=2, team lead=13
+truong nhom, team leader, team manager, team lead # Q743438
+# jobs: tuyen dung=89, recruitment=23, recruiter=1
+tuyen dung, recruitment, recruiter # override-tuyen-dung
+# jobs: video game artist=0, game artist=2
+video game artist, game artist # Q3191582
+# jobs: xuat nhap khau=2, import export=2
+xuat nhap khau, import export # override-xuat-nhap-khau

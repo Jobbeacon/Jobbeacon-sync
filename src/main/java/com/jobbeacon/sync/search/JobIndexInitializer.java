@@ -18,6 +18,7 @@ public class JobIndexInitializer {
     }
 
     public void ensureAlias() throws IOException {
+        JobSynonyms.ensure(elasticsearchClient);
         String alias = properties.getElasticsearch().getIndex();
         if (JobsIndex.exists(elasticsearchClient, alias)) {
             return;

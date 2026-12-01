@@ -24,17 +24,23 @@ public final class JobsIndex {
         return client.indices().exists(ExistsRequest.of(request -> request.index(name))).value();
     }
 
-    private static ObjectBuilder<IndexSettings> settings(IndexSettings.Builder settings) {
+    static ObjectBuilder<IndexSettings> settings(IndexSettings.Builder settings) {
         return settings
                 .numberOfShards("1")
                 .numberOfReplicas("0")
-                .analysis(analysis -> analysis.analyzer("vi_text", analyzer -> analyzer
-                        .custom(custom -> custom.tokenizer("standard").filter("lowercase", "asciifolding"))));
+                .analysis(analysis -> analysis
+                        .filter("vi_synonyms", filter -> filter.definition(definition -> definition
+                                .synonymGraph(synonyms -> synonyms.synonymsSet(JobSynonyms.SET_ID).updateable(true))))
+                        .analyzer("vi_text", analyzer -> analyzer
+                                .custom(custom -> custom.tokenizer("standard").filter("lowercase", "asciifolding")))
+                        .analyzer("vi_search", analyzer -> analyzer
+                                .custom(custom -> custom.tokenizer("standard")
+                                        .filter("lowercase", "asciifolding", "vi_synonyms"))));
     }
 
     static ObjectBuilder<TypeMapping> mappings(TypeMapping.Builder mappings) {
         return mappings
-                .properties("title", property -> property.text(text -> text.analyzer("vi_text")
+                .properties("title", property -> property.text(text -> text.analyzer("vi_text").searchAnalyzer("vi_search")
                         .fields("keyword", field -> field.keyword(keyword -> keyword.ignoreAbove(256)))
                         .fields("suggest", field -> field.searchAsYouType(suggest -> suggest.analyzer("vi_text")))))
                 .properties("title_key", property -> property.keyword(keyword -> keyword))
@@ -47,7 +53,7 @@ public final class JobsIndex {
                 .properties("company_logo_url", property -> property.keyword(keyword -> keyword.index(false)))
                 .properties("skills", property -> property.object(object -> object
                         .properties("id", field -> field.keyword(keyword -> keyword))
-                        .properties("name", field -> field.text(text -> text.analyzer("vi_text")))))
+                        .properties("name", field -> field.text(text -> text.analyzer("vi_text").searchAnalyzer("vi_search")))))
                 .properties("categories", property -> property.object(object -> object
                         .properties("id", field -> field.keyword(keyword -> keyword))
                         .properties("name", field -> field.text(text -> text.analyzer("vi_text")))))
